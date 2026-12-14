@@ -1,0 +1,69 @@
+package cl.duoc.tutorvirtual.backend.controllers;
+
+import cl.duoc.tutorvirtual.backend.dtos.PasswordDTO;
+import cl.duoc.tutorvirtual.backend.dtos.PerfilDTO;
+import cl.duoc.tutorvirtual.backend.dtos.RespuestaDTO;
+import cl.duoc.tutorvirtual.backend.dtos.RolDTO;
+import cl.duoc.tutorvirtual.backend.dtos.UsuarioDTO;
+import cl.duoc.tutorvirtual.backend.services.UsuarioService;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Rutas de usuarios. Todas necesitan token.
+ * "Authentication auth" lo llena Spring con el usuario del token; auth.getName() es su correo.
+ */
+@RestController
+@RequestMapping("/api/v1/usuarios")
+public class UsuarioController {
+
+  private final UsuarioService usuarioService;
+
+  public UsuarioController(UsuarioService usuarioService) {
+    this.usuarioService = usuarioService;
+  }
+
+  // ---------- Mi perfil (cualquier usuario con sesión) ----------
+
+  @GetMapping("/me")
+  public UsuarioDTO miPerfil(Authentication auth) {
+    return UsuarioDTO.desde(usuarioService.buscarPorCorreo(auth.getName()));
+  }
+
+  @PutMapping("/me")
+  public UsuarioDTO actualizarPerfil(Authentication auth, @Valid @RequestBody PerfilDTO datos) {
+    return usuarioService.actualizarPerfil(auth.getName(), datos);
+  }
+
+  @PutMapping("/me/password")
+  public RespuestaDTO cambiarPassword(Authentication auth, @Valid @RequestBody PasswordDTO datos) {
+    usuarioService.cambiarPassword(auth.getName(), datos);
+    return new RespuestaDTO("Contraseña actualizada");
+  }
+
+  // ---------- Administración (solo ADMIN, ver SecurityConfig) ----------
+
+  @GetMapping
+  public List<UsuarioDTO> listar() {
+    return usuarioService.listar();
+  }
+
+  @PutMapping("/{id}/rol")
+  public UsuarioDTO cambiarRol(Authentication auth, @PathVariable Long id, @Valid @RequestBody RolDTO datos) {
+    return usuarioService.cambiarRol(auth.getName(), id, datos.getRol());
+  }
+
+  @DeleteMapping("/{id}")
+  public RespuestaDTO eliminar(Authentication auth, @PathVariable Long id) {
+    usuarioService.eliminar(auth.getName(), id);
+    return new RespuestaDTO("Usuario eliminado");
+  }
+}
