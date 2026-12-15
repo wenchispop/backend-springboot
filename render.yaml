@@ -1,0 +1,17 @@
+# Blueprint de Render: describe el servicio del backend.
+# Render no trae Java, por eso se ejecuta con Docker (ver Dockerfile).
+services:
+  - type: web
+    name: tutorvirtual-backend
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: production-render
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Render espera a que esta ruta responda para dar el despliegue por listo
+    healthCheckPath: /api/v1/salud
+    envVars:
+      # Clave para firmar los tokens JWT: Render genera una al azar (en Base64)
+      - key: JWT_CLAVE_SECRETA
+        generateValue: true
