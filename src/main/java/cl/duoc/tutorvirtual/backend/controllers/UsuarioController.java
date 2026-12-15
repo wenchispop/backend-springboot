@@ -1,5 +1,6 @@
 package cl.duoc.tutorvirtual.backend.controllers;
 
+import cl.duoc.tutorvirtual.backend.dtos.NuevoUsuarioDTO;
 import cl.duoc.tutorvirtual.backend.dtos.PasswordDTO;
 import cl.duoc.tutorvirtual.backend.dtos.PerfilDTO;
 import cl.duoc.tutorvirtual.backend.dtos.RespuestaDTO;
@@ -8,13 +9,16 @@ import cl.duoc.tutorvirtual.backend.dtos.UsuarioDTO;
 import cl.duoc.tutorvirtual.backend.services.UsuarioService;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -54,6 +58,13 @@ public class UsuarioController {
   @GetMapping
   public List<UsuarioDTO> listar() {
     return usuarioService.listar();
+  }
+
+  /** El ADMIN crea una cuenta con el rol que elija (201 Created). */
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public UsuarioDTO crear(@Valid @RequestBody NuevoUsuarioDTO datos) {
+    return usuarioService.crear(datos);
   }
 
   @PutMapping("/{id}/rol")
