@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  *  ----------------------------|---------------------------------------------
  *  /api/v1/auth/**             | cualquiera (login, registro, recuperar clave)
  *  /api/v1/salud               | cualquiera (para probar la conexión)
+ *  /api/v1/status y /          | cualquiera (monitores como UptimeRobot, GET o HEAD)
  *  GET /api/v1/calendario      | cualquier usuario con sesión
  *  POST/PUT/DELETE calendario  | PROFESOR_GUIA, ADMIN
  *  GET /api/v1/usuarios/me     | cualquier usuario con sesión (ver su perfil)
@@ -40,7 +41,7 @@ public class SecurityConfig {
         // La app no usa formularios web ni cookies, por eso se desactiva CSRF
         .csrf(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/v1/auth/**", "/api/v1/salud", "/error",
+            .requestMatchers("/api/v1/auth/**", "/api/v1/salud", "/api/v1/status", "/", "/error",
                 "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/v1/calendario/**").authenticated()
             .requestMatchers("/api/v1/calendario/**").hasAnyRole("PROFESOR_GUIA", "ADMIN")
