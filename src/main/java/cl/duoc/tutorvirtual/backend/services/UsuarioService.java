@@ -1,5 +1,6 @@
 package cl.duoc.tutorvirtual.backend.services;
 
+import cl.duoc.tutorvirtual.backend.dtos.NuevoUsuarioDTO;
 import cl.duoc.tutorvirtual.backend.dtos.PasswordDTO;
 import cl.duoc.tutorvirtual.backend.dtos.PerfilDTO;
 import cl.duoc.tutorvirtual.backend.dtos.UsuarioDTO;
@@ -79,6 +80,43 @@ public class UsuarioService {
       lista.add(UsuarioDTO.desde(u));
     }
     return lista;
+  }
+
+  /** Crea una cuenta con cualquiera de los 4 roles (mismas reglas que el registro). */
+  public UsuarioDTO crear(NuevoUsuarioDTO datos) {
+    String correo = datos.getCorreo().trim().toLowerCase();
+    String rut = RutValidador.limpiar(datos.getRut());
+
+    if (!RutValidador.esValido(rut)) {
+      throw new ErrorNegocioException(HttpStatus.BAD_REQUEST, "El dígito verificador del RUT no es válido");
+    }
+    if (usuarioRepository.existsByCorreo(correo)) {
+      throw new ErrorNegocioException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese correo");
+    }
+    if (usuarioRepository.existsByRut(rut)) {
+      throw new ErrorNegocioException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese RUT");
+    }
+
+    Usuario nuevo = new Usuario();
+    nuevo.setNombre(datos.getNombre().trim());
+    nuevo.setRut(rut);
+    nuevo.setCorreo(correo);
+    nuevo.setPassword(passwordEncoder.encode(datos.getPassword()));
+    nuevo.setRol(datos.getRol());
+
+    // Solo el estudiante tiene asignatura y profesor guía
+    if (datos.getRol() == Rol.ESTUDIANTE) {
+      if (datos.getAsignatura() == null) {
+        throw new ErrorNegocioException(HttpStatus.BAD_REQUEST, "Selecciona la asignatura del estudiante");
+      }
+      if (datos.getProfesorGuia() == null || datos.getProfesorGuia().isBlank()) {
+        throw new ErrorNegocioException(HttpStatus.BAD_REQUEST, "Indica el profesor guía del estudiante");
+      }
+      nuevo.setAsignatura(datos.getAsignatura());
+      nuevo.setProfesorGuia(datos.getProfesorGuia().trim());
+    }
+    usuarioRepository.save(nuevo);
+    return UsuarioDTO.desde(nuevo);
   }
 
   public UsuarioDTO cambiarRol(String correoAdmin, Long id, Rol nuevoRol) {
