@@ -20,7 +20,7 @@ public class UsuarioDTO {
   private Asignatura asignatura;
   private String profesorGuia;
 
-  /** Copia los datos públicos de la entidad al DTO. */
+  /** Copia los datos publicos de la entidad al DTO. */
   public static UsuarioDTO desde(Usuario u) {
     UsuarioDTO dto = new UsuarioDTO();
     dto.setId(u.getId());

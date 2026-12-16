@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /**
  * Acceso a la tabla usuarios.
  * JpaRepository ya trae save, findById, findAll, delete...
- * Los métodos de abajo Spring los crea solo, leyendo su nombre.
+ * Los metodos de abajo Spring los crea solo, leyendo su nombre.
  */
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 

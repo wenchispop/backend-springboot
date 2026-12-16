@@ -19,7 +19,7 @@ import lombok.Data;
  */
 @Entity
 @Table(name = "usuarios")
-@Data // Lombok crea los getters y setters automáticamente
+@Data // Lombok crea los getters y setters automaticamente
 public class Usuario {
 
   @Id
@@ -45,7 +45,7 @@ public class Usuario {
   private Asignatura asignatura;
   private String profesorGuia;
 
-  // Recuperación de contraseña: código de 6 dígitos (cifrado) y hasta cuándo sirve
+  // Recuperacion de contraseña: codigo de 6 digitos (cifrado) y hasta cuando sirve
   private String codigoRecuperacion;
   private LocalDateTime codigoExpira;
 }

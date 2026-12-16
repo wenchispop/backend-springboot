@@ -35,26 +35,30 @@ public class UsuarioController {
     this.usuarioService = usuarioService;
   }
 
-  // ---------- Mi perfil (cualquier usuario con sesión) ----------
+  // ---------- Mi perfil (cualquier usuario con sesion) ----------
 
+  // GET /me: perfil del usuario conectado
   @GetMapping("/me")
   public UsuarioDTO miPerfil(Authentication auth) {
     return UsuarioDTO.desde(usuarioService.buscarPorCorreo(auth.getName()));
   }
 
+  // PUT /me: guarda el perfil propio
   @PutMapping("/me")
   public UsuarioDTO actualizarPerfil(Authentication auth, @Valid @RequestBody PerfilDTO datos) {
     return usuarioService.actualizarPerfil(auth.getName(), datos);
   }
 
+  // PUT /me/password: cambia la contrasena propia
   @PutMapping("/me/password")
   public RespuestaDTO cambiarPassword(Authentication auth, @Valid @RequestBody PasswordDTO datos) {
     usuarioService.cambiarPassword(auth.getName(), datos);
     return new RespuestaDTO("Contraseña actualizada");
   }
 
-  // ---------- Administración (solo ADMIN, ver SecurityConfig) ----------
+  // ---------- Administracion (solo ADMIN, ver SecurityConfig) ----------
 
+  // GET: lista de usuarios (solo admin)
   @GetMapping
   public List<UsuarioDTO> listar() {
     return usuarioService.listar();
@@ -67,11 +71,13 @@ public class UsuarioController {
     return usuarioService.crear(datos);
   }
 
+  // PUT /{id}/rol: cambia el rol de un usuario (solo admin)
   @PutMapping("/{id}/rol")
   public UsuarioDTO cambiarRol(Authentication auth, @PathVariable Long id, @Valid @RequestBody RolDTO datos) {
     return usuarioService.cambiarRol(auth.getName(), id, datos.getRol());
   }
 
+  // DELETE /{id}: borra un usuario (solo admin)
   @DeleteMapping("/{id}")
   public RespuestaDTO eliminar(Authentication auth, @PathVariable Long id) {
     usuarioService.eliminar(auth.getName(), id);

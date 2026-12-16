@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Crea y lee los tokens JWT.
- * Un JWT es un texto firmado que dice "este usuario ya inició sesión".
- * La app lo guarda y lo manda en cada petición: "Authorization: Bearer <token>".
+ * Un JWT es un texto firmado que dice "este usuario ya inicio sesion".
+ * La app lo guarda y lo manda en cada peticion: "Authorization: Bearer <token>".
  */
 @Service
 public class JwtService {
@@ -20,7 +20,7 @@ public class JwtService {
   @Value("${jwt.clave-secreta}")
   private String claveSecreta;
 
-  // Cuánto dura el token en milisegundos (24 horas)
+  // Cuanto dura el token en milisegundos (24 horas)
   @Value("${jwt.duracion-ms}")
   private long duracionMs;
 
@@ -38,7 +38,7 @@ public class JwtService {
 
   /**
    * Revisa la firma y la fecha del token.
-   * Si es válido devuelve el correo; si es falso o venció devuelve null.
+   * Si es valido devuelve el correo; si es falso o vencio devuelve null.
    */
   public String obtenerCorreo(String token) {
     try {
@@ -53,6 +53,7 @@ public class JwtService {
     }
   }
 
+  // Convierte la clave secreta (Base64) en la llave para firmar
   private SecretKey obtenerClave() {
     return Keys.hmacShaKeyFor(Decoders.BASE64.decode(claveSecreta));
   }

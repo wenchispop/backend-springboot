@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-/** Inicio de sesión, registro y recuperación de contraseña. */
+/** Inicio de sesion, registro y recuperacion de contraseña. */
 @Service
 public class AuthService {
 
@@ -31,19 +31,19 @@ public class AuthService {
     this.jwtService = jwtService;
   }
 
-  /** Revisa correo y contraseña. Si están bien, entrega un token. */
+  /** Revisa correo y contraseña. Si estan bien, entrega un token. */
   public SesionDTO iniciarSesion(LoginDTO datos) {
     Usuario usuario = usuarioRepository.findByCorreo(datos.getCorreo().trim().toLowerCase()).orElse(null);
 
     // passwordEncoder.matches compara la contraseña escrita con el hash guardado
     if (usuario == null || !passwordEncoder.matches(datos.getPassword(), usuario.getPassword())) {
-      // Mismo mensaje en ambos casos: así no se revela qué correos existen
+      // Mismo mensaje en ambos casos: asi no se revela que correos existen
       throw new ErrorNegocioException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos");
     }
     return crearSesion(usuario);
   }
 
-  /** El registro público siempre crea ESTUDIANTES. Los roles docentes los asigna el ADMIN. */
+  /** El registro publico siempre crea ESTUDIANTES. Los roles docentes los asigna el ADMIN. */
   public SesionDTO registrar(RegistroDTO datos) {
     String correo = datos.getCorreo().trim().toLowerCase();
     String rut = RutValidador.limpiar(datos.getRut());
@@ -68,14 +68,14 @@ public class AuthService {
     nuevo.setProfesorGuia(datos.getProfesorGuia().trim());
     usuarioRepository.save(nuevo);
 
-    // Después de registrarse queda con la sesión iniciada
+    // Despues de registrarse queda con la sesion iniciada
     return crearSesion(nuevo);
   }
 
   /**
-   * Paso 1: genera un código de 6 dígitos que dura 15 minutos.
-   * Como el proyecto no tiene servidor de correo, el código se devuelve en la respuesta
-   * (campo codigoDemo) para poder probarlo. En un sistema real se enviaría por email.
+   * Paso 1: genera un codigo de 6 digitos que dura 15 minutos.
+   * Como el proyecto no tiene servidor de correo, el codigo se devuelve en la respuesta
+   * (campo codigoDemo) para poder probarlo. En un sistema real se enviaria por email.
    */
   public RespuestaDTO solicitarCodigo(String correo) {
     Usuario usuario = usuarioRepository.findByCorreo(correo.trim().toLowerCase()).orElse(null);
@@ -93,7 +93,7 @@ public class AuthService {
     return new RespuestaDTO(mensaje, codigo);
   }
 
-  /** Paso 2: si el código es correcto y no venció, se cambia la contraseña. */
+  /** Paso 2: si el codigo es correcto y no vencio, se cambia la contraseña. */
   public RespuestaDTO restablecer(RecuperarDTO datos) {
     if (datos.getCodigo() == null || !datos.getCodigo().matches("[0-9]{6}")) {
       throw new ErrorNegocioException(HttpStatus.BAD_REQUEST, "El código tiene 6 dígitos");
@@ -114,12 +114,13 @@ public class AuthService {
     }
 
     usuario.setPassword(passwordEncoder.encode(datos.getNuevaPassword()));
-    usuario.setCodigoRecuperacion(null); // el código sirve una sola vez
+    usuario.setCodigoRecuperacion(null); // el codigo sirve una sola vez
     usuario.setCodigoExpira(null);
     usuarioRepository.save(usuario);
     return new RespuestaDTO("Contraseña actualizada. Ya puedes iniciar sesión.");
   }
 
+  // Genera el token JWT y lo junta con los datos del usuario
   private SesionDTO crearSesion(Usuario usuario) {
     String token = jwtService.generarToken(usuario.getCorreo(), usuario.getRol().name());
     return new SesionDTO(token, UsuarioDTO.desde(usuario));

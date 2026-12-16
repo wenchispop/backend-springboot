@@ -7,7 +7,7 @@ import lombok.Data;
 
 /**
  * Formato de TODOS los errores. Ej:
- * {"status": 400, "mensaje": "El RUT no es válido", "campos": {"rut": "El RUT no es válido"}}
+ * {"status": 400, "mensaje": "El RUT no es valido", "campos": {"rut": "El RUT no es valido"}}
  */
 @Data
 @AllArgsConstructor

@@ -15,8 +15,8 @@ import java.time.LocalDate;
 import lombok.Data;
 
 /**
- * Tabla "eventos": cada actividad del calendario académico.
- * Esta misma clase se recibe y se envía como JSON a la app.
+ * Tabla "eventos": cada actividad del calendario academico.
+ * Esta misma clase se recibe y se envia como JSON a la app.
  */
 @Entity
 @Table(name = "eventos")
@@ -44,6 +44,6 @@ public class EventoCalendario {
   @Enumerated(EnumType.STRING)
   private CategoriaEvento categoria;
 
-  // Nombre del último usuario que la modificó
+  // Nombre del ultimo usuario que la modifico
   private String actualizadoPor;
 }

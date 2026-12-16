@@ -3,33 +3,40 @@ package cl.duoc.tutorvirtual.backend.config;
 import cl.duoc.tutorvirtual.backend.enums.Asignatura;
 import cl.duoc.tutorvirtual.backend.enums.CategoriaEvento;
 import cl.duoc.tutorvirtual.backend.enums.Rol;
+import cl.duoc.tutorvirtual.backend.models.Aviso;
 import cl.duoc.tutorvirtual.backend.models.EventoCalendario;
 import cl.duoc.tutorvirtual.backend.models.Usuario;
+import cl.duoc.tutorvirtual.backend.repositories.AvisoRepository;
 import cl.duoc.tutorvirtual.backend.repositories.EventoRepository;
 import cl.duoc.tutorvirtual.backend.repositories.UsuarioRepository;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
  * Se ejecuta una vez al iniciar el backend.
- * Si la base de datos está vacía, crea un usuario de cada rol (incluida la cuenta "visita" para demos) y el calendario 2026 de ESUCAR.
+ * Si la base de datos esta vacia, crea un usuario de cada rol (incluida la cuenta "visita" para demos) y el calendario 2026 de ESUCAR.
  */
 @Component
 public class DatosIniciales implements CommandLineRunner {
 
   private final UsuarioRepository usuarioRepository;
   private final EventoRepository eventoRepository;
+  private final AvisoRepository avisoRepository;
   private final PasswordEncoder passwordEncoder;
 
   public DatosIniciales(UsuarioRepository usuarioRepository, EventoRepository eventoRepository,
-                        PasswordEncoder passwordEncoder) {
+                        AvisoRepository avisoRepository, PasswordEncoder passwordEncoder) {
     this.usuarioRepository = usuarioRepository;
     this.eventoRepository = eventoRepository;
+    this.avisoRepository = avisoRepository;
     this.passwordEncoder = passwordEncoder;
   }
 
+  // Se ejecuta al arrancar: crea los datos solo si las tablas estan vacias
   @Override
   public void run(String... args) {
     if (usuarioRepository.count() == 0) {
@@ -42,8 +49,21 @@ public class DatosIniciales implements CommandLineRunner {
     if (eventoRepository.count() == 0) {
       crearCalendario();
     }
+    // Aviso de ejemplo para que el inicio del estudiante no parta vacio
+    if (avisoRepository.count() == 0) {
+      Aviso aviso = new Aviso();
+      aviso.setTitulo("Bienvenida a Trabajo de Título");
+      aviso.setMensaje("Revisen el material adjunto en sus hitos y usen la conversación de cada hito "
+          + "para contar sus avances o dejar sus dudas al profesor guía.");
+      aviso.setAutorNombre("Carlos Profesor");
+      aviso.setAutorCorreo("profesor@esucar.cl");
+      aviso.setAutorRol("PROFESOR_GUIA");
+      aviso.setFecha(LocalDateTime.now(ZoneId.of("America/Santiago")));
+      avisoRepository.save(aviso);
+    }
   }
 
+  // Guarda un usuario con la contrasena encriptada
   private void crearUsuario(String nombre, String rut, String correo, String password, Rol rol,
                             Asignatura asignatura, String profesorGuia) {
     Usuario u = new Usuario();
@@ -57,7 +77,7 @@ public class DatosIniciales implements CommandLineRunner {
     usuarioRepository.save(u);
   }
 
-  /** Transcripción del PDF "Calendario de Actividades Académicas Año 2026" de ESUCAR. */
+  /** Transcripcion del PDF "Calendario de Actividades Academicas Año 2026" de ESUCAR. */
   private void crearCalendario() {
     evento("Ingreso de alumnos promoción", CategoriaEvento.ACADEMICO, "2026-01-05", "2026-01-05", null);
     evento("Periodo de Diagnóstico, Nivelación y Acompañamiento Bienio 2025-2026", CategoriaEvento.ACADEMICO, "2026-01-05", "2026-01-30", null);
@@ -108,6 +128,7 @@ public class DatosIniciales implements CommandLineRunner {
     evento("Cierre Académico", CategoriaEvento.ACADEMICO, "2026-12-17", "2026-12-17", null);
   }
 
+  // Guarda una actividad del calendario (fechas en texto "2026-04-24")
   private void evento(String titulo, CategoriaEvento categoria, String inicio, String fin, String descripcion) {
     EventoCalendario e = new EventoCalendario();
     e.setTitulo(titulo);
