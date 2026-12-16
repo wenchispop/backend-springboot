@@ -6,6 +6,7 @@ import cl.duoc.tutorvirtual.backend.models.Aviso;
 import cl.duoc.tutorvirtual.backend.models.Usuario;
 import cl.duoc.tutorvirtual.backend.repositories.AvisoRepository;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,8 @@ public class AvisoService {
     aviso.setAutorNombre(autor.getNombre());
     aviso.setAutorCorreo(autor.getCorreo());
     aviso.setAutorRol(autor.getRol().name());
-    aviso.setFecha(LocalDateTime.now());
+    // hora de Chile (el servidor de Render esta en UTC)
+    aviso.setFecha(LocalDateTime.now(ZoneId.of("America/Santiago")));
     return avisoRepository.save(aviso);
   }
 

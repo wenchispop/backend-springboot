@@ -11,6 +11,7 @@ import cl.duoc.tutorvirtual.backend.repositories.EventoRepository;
 import cl.duoc.tutorvirtual.backend.repositories.UsuarioRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -57,7 +58,7 @@ public class DatosIniciales implements CommandLineRunner {
       aviso.setAutorNombre("Carlos Profesor");
       aviso.setAutorCorreo("profesor@esucar.cl");
       aviso.setAutorRol("PROFESOR_GUIA");
-      aviso.setFecha(LocalDateTime.now());
+      aviso.setFecha(LocalDateTime.now(ZoneId.of("America/Santiago")));
       avisoRepository.save(aviso);
     }
   }
