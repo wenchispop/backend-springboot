@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class TutorVirtualBackendApplication {
 
+  // Arranca el servidor Spring Boot
   public static void main(String[] args) {
     SpringApplication.run(TutorVirtualBackendApplication.class, args);
   }

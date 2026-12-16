@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 
 /**
  * Error "esperado" de las reglas del negocio. Ej: correo repetido, contraseña incorrecta.
- * Lleva el código HTTP que se le devolverá a la app (400, 401, 404, 409...).
+ * Lleva el codigo HTTP que se le devolvera a la app (400, 401, 404, 409...).
  */
 @Getter
 public class ErrorNegocioException extends RuntimeException {

@@ -26,7 +26,7 @@ public class RegistroDTO {
   @Email(message = "Correo no válido")
   private String correo;
 
-  // Mínimo 8 caracteres, con al menos una letra y un número
+  // Minimo 8 caracteres, con al menos una letra y un numero
   @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).{8,64}$",
       message = "La contraseña debe tener mínimo 8 caracteres, con letras y números")
   private String password;

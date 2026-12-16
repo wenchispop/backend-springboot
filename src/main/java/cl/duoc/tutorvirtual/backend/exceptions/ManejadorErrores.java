@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * Atrapa los errores de todos los controladores y los convierte en un JSON ErrorDTO.
- * Así la app siempre recibe un "mensaje" que puede mostrar al usuario.
+ * Asi la app siempre recibe un "mensaje" que puede mostrar al usuario.
  */
 @RestControllerAdvice
 public class ManejadorErrores {
@@ -23,7 +23,7 @@ public class ManejadorErrores {
     return ResponseEntity.status(e.getStatus()).body(error);
   }
 
-  /** Errores de validación (@NotBlank, @Email, @Pattern...): se informa el error de cada campo. */
+  /** Errores de validacion (@NotBlank, @Email, @Pattern...): se informa el error de cada campo. */
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ErrorDTO> errorValidacion(MethodArgumentNotValidException e) {
     Map<String, String> campos = new HashMap<>();

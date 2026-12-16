@@ -14,7 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-/** Perfil del usuario conectado y administración de usuarios (ADMIN). */
+/** Perfil del usuario conectado y administracion de usuarios (ADMIN). */
 @Service
 public class UsuarioService {
 
@@ -32,7 +32,7 @@ public class UsuarioService {
         .orElseThrow(() -> new ErrorNegocioException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
   }
 
-  /** Modificar perfil: nombre, RUT y (solo estudiantes) asignatura y profesor guía. */
+  /** Modificar perfil: nombre, RUT y (solo estudiantes) asignatura y profesor guia. */
   public UsuarioDTO actualizarPerfil(String correo, PerfilDTO datos) {
     Usuario usuario = buscarPorCorreo(correo);
     String rut = RutValidador.limpiar(datos.getRut());
@@ -40,7 +40,7 @@ public class UsuarioService {
     if (!RutValidador.esValido(rut)) {
       throw new ErrorNegocioException(HttpStatus.BAD_REQUEST, "El dígito verificador del RUT no es válido");
     }
-    // Si cambió el RUT, revisar que no lo tenga otra persona
+    // Si cambio el RUT, revisar que no lo tenga otra persona
     if (!rut.equals(usuario.getRut()) && usuarioRepository.existsByRut(rut)) {
       throw new ErrorNegocioException(HttpStatus.CONFLICT, "Ese RUT ya pertenece a otra cuenta");
     }
@@ -62,6 +62,7 @@ public class UsuarioService {
     return UsuarioDTO.desde(usuario);
   }
 
+  // Revisa la contrasena actual y guarda la nueva encriptada
   public void cambiarPassword(String correo, PasswordDTO datos) {
     Usuario usuario = buscarPorCorreo(correo);
 
@@ -74,6 +75,7 @@ public class UsuarioService {
 
   // ---------- Solo ADMIN ----------
 
+  // Todos los usuarios (para el admin)
   public List<UsuarioDTO> listar() {
     List<UsuarioDTO> lista = new ArrayList<>();
     for (Usuario u : usuarioRepository.findAll()) {
@@ -104,7 +106,7 @@ public class UsuarioService {
     nuevo.setPassword(passwordEncoder.encode(datos.getPassword()));
     nuevo.setRol(datos.getRol());
 
-    // Solo el estudiante tiene asignatura y profesor guía
+    // Solo el estudiante tiene asignatura y profesor guia
     if (datos.getRol() == Rol.ESTUDIANTE) {
       if (datos.getAsignatura() == null) {
         throw new ErrorNegocioException(HttpStatus.BAD_REQUEST, "Selecciona la asignatura del estudiante");
@@ -119,11 +121,12 @@ public class UsuarioService {
     return UsuarioDTO.desde(nuevo);
   }
 
+  // Cambia el rol (el admin no puede cambiarse el suyo)
   public UsuarioDTO cambiarRol(String correoAdmin, Long id, Rol nuevoRol) {
     Usuario usuario = usuarioRepository.findById(id)
         .orElseThrow(() -> new ErrorNegocioException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
-    // Regla: el admin no se puede quitar su propio rol (el sistema quedaría sin administrador)
+    // Regla: el admin no se puede quitar su propio rol (el sistema quedaria sin administrador)
     if (usuario.getCorreo().equals(correoAdmin)) {
       throw new ErrorNegocioException(HttpStatus.BAD_REQUEST, "No puedes cambiar tu propio rol");
     }
@@ -132,6 +135,7 @@ public class UsuarioService {
     return UsuarioDTO.desde(usuario);
   }
 
+  // Borra un usuario (el admin no puede borrarse a si mismo)
   public void eliminar(String correoAdmin, Long id) {
     Usuario usuario = usuarioRepository.findById(id)
         .orElseThrow(() -> new ErrorNegocioException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));

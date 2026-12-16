@@ -15,9 +15,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Se ejecuta ANTES de cada petición.
- * Si trae un token válido, le dice a Spring Security quién es el usuario y qué rol tiene.
- * Si no trae token (o es inválido) no hace nada: SecurityConfig decide si se permite o no.
+ * Se ejecuta ANTES de cada peticion.
+ * Si trae un token valido, le dice a Spring Security quien es el usuario y que rol tiene.
+ * Si no trae token (o es invalido) no hace nada: SecurityConfig decide si se permite o no.
  */
 @Component
 public class JwtFilter extends OncePerRequestFilter {
@@ -30,6 +30,7 @@ public class JwtFilter extends OncePerRequestFilter {
     this.userDetailsService = userDetailsService;
   }
 
+  // Se ejecuta en cada peticion: si trae un token valido, identifica al usuario
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                   FilterChain filterChain) throws ServletException, IOException {
@@ -41,7 +42,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
       if (correo != null) {
         try {
-          // Se busca el usuario en la BD (así, si el admin le cambió el rol, se usa el rol nuevo)
+          // Se busca el usuario en la BD (asi, si el admin le cambio el rol, se usa el rol nuevo)
           UserDetails usuario = userDetailsService.loadUserByUsername(correo);
           UsernamePasswordAuthenticationToken autenticacion =
               new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
@@ -52,7 +53,7 @@ public class JwtFilter extends OncePerRequestFilter {
       }
     }
 
-    // Continúa con la petición
+    // Continua con la peticion
     filterChain.doFilter(request, response);
   }
 }

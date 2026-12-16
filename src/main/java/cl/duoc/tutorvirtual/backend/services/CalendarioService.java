@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-/** CRUD del calendario académico. */
+/** CRUD del calendario academico. */
 @Service
 public class CalendarioService {
 
@@ -17,6 +17,7 @@ public class CalendarioService {
     this.eventoRepository = eventoRepository;
   }
 
+  // Todas las actividades ordenadas por fecha de inicio
   public List<EventoCalendario> listar() {
     return eventoRepository.findAllByOrderByFechaInicioAsc();
   }
@@ -35,6 +36,7 @@ public class CalendarioService {
     return eventoRepository.save(datos); // save() hace INSERT si el id es null y UPDATE si no
   }
 
+  // Borra la actividad o responde 404 si no existe
   public void eliminar(Long id) {
     if (!eventoRepository.existsById(id)) {
       throw new ErrorNegocioException(HttpStatus.NOT_FOUND, "Actividad no encontrada");

@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Estado del servicio para monitores externos (UptimeRobot, Render, etc.).
- * Es pública (ver SecurityConfig): no necesita token, así el monitor no recibe 401.
- * Acepta GET y HEAD, porque algunos monitores solo envían HEAD.
+ * Es publica (ver SecurityConfig): no necesita token, asi el monitor no recibe 401.
+ * Acepta GET y HEAD, porque algunos monitores solo envian HEAD.
  *  - 200 "UP"   → el backend y la base de datos responden.
- *  - 503 "DOWN" → el backend corre, pero la base de datos no responde (el monitor lo marca caído).
+ *  - 503 "DOWN" → el backend corre, pero la base de datos no responde (el monitor lo marca caido).
  */
 @RestController
 public class StatusController {
@@ -29,6 +29,7 @@ public class StatusController {
     this.dataSource = dataSource;
   }
 
+  // Responde 200 sin pedir token (para UptimeRobot)
   @RequestMapping(value = {"/api/v1/status", "/"}, method = {RequestMethod.GET, RequestMethod.HEAD})
   public ResponseEntity<Map<String, Object>> status() {
     boolean baseDatosOk = baseDeDatosResponde();
@@ -41,11 +42,11 @@ public class StatusController {
     cuerpo.put("fecha", Instant.now().toString());
 
     return ResponseEntity.status(baseDatosOk ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE)
-        .cacheControl(CacheControl.noStore()) // que ningún proxy guarde una respuesta vieja
+        .cacheControl(CacheControl.noStore()) // que ningun proxy guarde una respuesta vieja
         .body(cuerpo);
   }
 
-  /** Pide una conexión a la base y comprueba que responda en menos de 2 segundos. */
+  /** Pide una conexion a la base y comprueba que responda en menos de 2 segundos. */
   private boolean baseDeDatosResponde() {
     try (Connection conexion = dataSource.getConnection()) {
       return conexion.isValid(2);

@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * Recuperación de contraseña. Se usa en los dos pasos:
- *  1) /recuperar   -> solo se envía el correo.
- *  2) /restablecer -> correo + código de 6 dígitos + nueva contraseña.
+ * Recuperacion de contraseña. Se usa en los dos pasos:
+ *  1) /recuperar   -> solo se envia el correo.
+ *  2) /restablecer -> correo + codigo de 6 digitos + nueva contraseña.
  */
 @Data
 public class RecuperarDTO {

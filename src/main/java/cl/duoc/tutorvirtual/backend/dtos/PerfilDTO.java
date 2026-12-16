@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-/** Datos que el usuario puede cambiar en "Mi perfil". El correo y el rol no se cambian aquí. */
+/** Datos que el usuario puede cambiar en "Mi perfil". El correo y el rol no se cambian aqui. */
 @Data
 public class PerfilDTO {
 

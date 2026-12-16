@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
-/** JSON que manda la app para iniciar sesión: {"correo": "...", "password": "..."} */
+/** JSON que manda la app para iniciar sesion: {"correo": "...", "password": "..."} */
 @Data
 public class LoginDTO {
 

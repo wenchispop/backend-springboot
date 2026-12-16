@@ -11,8 +11,8 @@ import lombok.Data;
 
 /**
  * Formulario del ADMIN para crear una cuenta con cualquier rol.
- * A diferencia del registro público (que siempre crea ESTUDIANTES), aquí se elige el rol.
- * Asignatura y profesor guía solo se exigen si el rol es ESTUDIANTE (lo revisa UsuarioService).
+ * A diferencia del registro publico (que siempre crea ESTUDIANTES), aqui se elige el rol.
+ * Asignatura y profesor guia solo se exigen si el rol es ESTUDIANTE (lo revisa UsuarioService).
  */
 @Data
 public class NuevoUsuarioDTO {
